@@ -63,6 +63,26 @@ Parte 2
 
 example.com é um domínio reservado para exemplos. Rodar os programas algumas vezes não tem problema, mas não ponha nenhum deles num laço.
 
+## Vídeo 2: containers não existem, o que o Docker faz de verdade, byte a byte
+
+Para o kernel do Linux, um container é um processo comum com namespaces, um cgroup e outra raiz de arquivos. O programa está em [`video-2/`](video-2/):
+
+| Programa | O que faz |
+|---|---|
+| [`container.c`](video-2/container.c) | Cria um container sem Docker, só com chamadas de sistema: `clone()` com namespaces novos, um cgroup v2 com limite de 64 MB, `pivot_root` para um rootfs do alpine, um `/proc` novo e `execv("/bin/sh")` |
+
+Precisa de Linux com cgroup v2 (ou o WSL 2 no Windows) e de root. O passo a passo para preparar o rootfs, compilar e rodar está no [README da pasta](video-2/README.md).
+
+### Rode você mesmo
+
+- `docker run -d alpine sleep 600` e, na máquina, `ps -e` ou `pgrep sleep`: o mesmo processo, com outro PID.
+- `ls -l /proc/<PID>/ns`: os namespaces do processo, um número por tipo.
+- `docker run -d -m 64m alpine sleep 600` e `cat memory.max` na pasta do container em `/sys/fs/cgroup`: `67108864`.
+- `docker save alpine -o alpine.tar` e `tar -tf alpine.tar`: a imagem como arquivos tar e um manifesto em JSON.
+- `curl --unix-socket /var/run/docker.sock http://localhost/containers/json`: o pedido HTTP que a CLI manda ao `dockerd`.
+
+No Docker Desktop do Windows e do Mac, os containers rodam numa máquina virtual Linux, e os comandos que olham a máquina (`ps`, `/proc`, `/sys/fs/cgroup`) precisam ser rodados dentro dela.
+
 ## Licença
 
 MIT. Veja [LICENSE](LICENSE).
