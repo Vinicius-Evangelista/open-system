@@ -2,3 +2,8 @@
 dns
 http
 *.o
+rag
+rag-sem-origem
+rag-sem-origem.c
+pergunta.vec
+pedido.json

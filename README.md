@@ -83,6 +83,28 @@ Precisa de Linux com cgroup v2 (ou o WSL 2 no Windows) e de root. O passo a pass
 
 No Docker Desktop do Windows e do Mac, os containers rodam numa máquina virtual Linux, e os comandos que olham a máquina (`ps`, `/proc`, `/sys/fs/cgroup`) precisam ser rodados dentro dela.
 
+## Vídeo 3: RAG é só Ctrl+C, Ctrl+V: como a IA lê seus documentos, byte a byte
+
+Vídeo: [LINK DO VÍDEO]
+
+O modelo de linguagem não lê os seus documentos: ele lê um prompt em que um programa colou trechos deles, escolhidos por uma busca. O programa e os documentos estão em [`video-3/`](video-3/):
+
+| Arquivo | O que é |
+|---|---|
+| [`rag.c`](video-3/rag.c) | Um RAG inteiro em C, sem biblioteca: guarda cada parágrafo como um trecho, pede os embeddings ao Ollama por HTTP escrito à mão, escolhe os 3 trechos de maior cosseno com a pergunta e cola esses trechos no prompt do `llama3.2:3b` |
+| [`docs/`](video-3/docs/) | O manual de engenharia de uma empresa inventada para o vídeo, em oito arquivos Markdown. As regras são piada, não recomendação |
+
+Precisa do [Ollama](https://ollama.com) com os modelos `nomic-embed-text` e `llama3.2:3b`, e de Linux, do WSL 2 no Windows ou de macOS, porque o programa usa sockets POSIX. O passo a passo para instalar, compilar e rodar, com a saída esperada, está no [README da pasta](video-3/README.md). As respostas podem variar com outra versão do modelo ou do Ollama.
+
+### Rode você mesmo
+
+- `curl localhost:11434/api/generate -d '{"model":"llama3.2:3b","prompt":"Posso fazer deploy na sexta?","stream":false,"options":{"temperature":0}}'`: a pergunta sem RAG, direto ao modelo.
+- `./rag "Posso fazer deploy na sexta?" docs/*.md`: as três notas do cosseno, o tamanho do `pedido.json` e a resposta com os trechos colados.
+- `xxd -l 32 pergunta.vec`: os primeiros bytes do vetor da pergunta, `float` de 32 bits em little-endian.
+- `./rag "Posso usar o VS Code?" docs/*.md`: uma busca que erra.
+- Troque o `sprintf` da função `ler` por `strcpy(t, linha);`, compile e pergunte `"Quantos cafés posso tomar por dia?"`: o trecho sem o título da seção.
+- `./rag "Posso usar MongoDB?" docs/*.md`: o manual nunca escreve "MongoDB".
+
 ## Licença
 
 MIT. Veja [LICENSE](LICENSE).
